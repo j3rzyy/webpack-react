@@ -2,78 +2,43 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.scss';
 import { App } from './app';
-import { configureStore, UnknownAction } from '@reduxjs/toolkit';
+import { createAction, createReducer } from '@reduxjs/toolkit';
 import { Provider, useDispatch, useSelector } from 'react-redux';
+import { configureStore } from '@reduxjs/toolkit';
 
-// ==== REDUX ====
-
-// == ACTION ==
-// type экшенов
-const ADD_BOOK = 'ADD_BOOK';
-const REMOVE_BOOK = 'REMOVE_BOOK';
-
-// ts типы payload
+// ==== REDUX TOOLKIT ====
 type TBook = {
   id: string;
   title: string;
   author: string;
 };
 
-type TAddBookAction = {
-  type: typeof ADD_BOOK;
-  book: TBook;
-};
+export const addBook = createAction<TBook, 'ADD_BOOK'>('ADD_BOOK');
+export const removeBook = createAction<string, 'REMOVE_BOOK'>('REMOVE_BOOK');
 
-type TRemoveBookAction = {
-  type: typeof REMOVE_BOOK;
-  id: string;
-};
-
-// генераторы экшенов
-export const addBook = (book: TBook): TAddBookAction => ({
-  type: ADD_BOOK,
-  book,
-});
-
-export const removeBook = (id: string): TRemoveBookAction => ({
-  type: REMOVE_BOOK,
-  id,
-});
-
-// == REDUCER ==
-// тип данных с которыми бдут работать reducer
 type TBooksState = {
   books: Array<TBook>;
 };
 
 const initialState: TBooksState = {
-  books: [
-    {
-      id: '1',
-      title: 'test title',
-      author: 'test author',
-    },
-  ],
+  books: [],
 };
 
-const bookReducer = (state = initialState, action: TAddBookAction | TRemoveBookAction | UnknownAction): TBooksState => {
-  switch (action.type) {
-    case ADD_BOOK:
-      return { ...state, books: [...state.books, (action as TAddBookAction).book] };
-    case REMOVE_BOOK:
-      return { ...state, books: state.books.filter((b) => b.id !== action.id) };
-    default:
-      return state;
-  }
-};
-
-// создание стора
-export const store = configureStore({
-  reducer: {
-    bookReducer: bookReducer,
-  },
+export const liveTableReducer = createReducer(initialState, (builder) => {
+  builder
+    .addCase(addBook, (state, action) => {
+      state.books.push(action.payload);
+    })
+    .addCase(removeBook, (state, action) => {
+      state.books = state.books.filter((b) => b.id !== action.payload);
+    });
 });
 
+export const store = configureStore({
+  reducer: {
+    bookReducer: liveTableReducer,
+  },
+});
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
