@@ -1,7 +1,8 @@
-import { addBook, useAppDispatch, useAppSelector } from '..';
+import { addBook, TBook } from '../services/bookSlice';
+import { useAppDispatch, useAppSelector } from '../services/store';
 
 export function App() {
-  const { books } = useAppSelector((state) => state.bookReducer);
+  const book = useAppSelector((store) => store.book);
   const dispatch = useAppDispatch();
 
   const handleClick = () => {
@@ -18,7 +19,7 @@ export function App() {
     <>
       <div>test</div>
 
-      {books.map((book) => (
+      {book.books.map((book: TBook) => (
         <p key={book.id}>
           {book.title} - {book.author}
         </p>
